@@ -24,7 +24,7 @@ use Lenza\Resources\WebhookEndpoints;
  */
 final class Lenza
 {
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.1.0';
 
     public readonly Clients $clients;
     public readonly Quotes $quotes;

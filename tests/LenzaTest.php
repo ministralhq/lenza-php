@@ -250,6 +250,32 @@ final class LenzaTest extends TestCase
         $this->assertSame('{"reason":"Proposta recusada"}', $t->calls[2]['body']);
     }
 
+    public function test_quotes_create_update_send_link_and_delete(): void
+    {
+        $t = new FakeTransport(['status' => 201, 'body' => ['object' => 'quote', 'id' => 812]]);
+        $quotes = $this->lenza($t)->quotes;
+        $quote = $quotes->create([
+            'client_id' => 311,
+            'title' => 'Identidade visual',
+            'items' => [['service_id' => 27], ['name' => 'Papelaria', 'unit_price_cents' => 45000]],
+        ]);
+        $quotes->update(812, ['discount_percent' => 10]);
+        $quotes->send(812);
+        $quotes->send(812, ['to' => 'ana@estudionorte.example']);
+        $quotes->link(812);
+        $quotes->delete(812);
+
+        $this->assertSame(812, $quote['id']);
+        $this->assertSame(
+            ['POST /v1/quotes', 'PATCH /v1/quotes/812', 'POST /v1/quotes/812/send', 'POST /v1/quotes/812/send', 'POST /v1/quotes/812/link', 'DELETE /v1/quotes/812'],
+            array_map(fn (array $c): string => $c['method'] . ' ' . parse_url($c['url'], PHP_URL_PATH), $t->calls),
+        );
+        $this->assertSame('{"client_id":311,"title":"Identidade visual","items":[{"service_id":27},{"name":"Papelaria","unit_price_cents":45000}]}', $t->calls[0]['body']);
+        $this->assertSame('{"discount_percent":10}', $t->calls[1]['body']);
+        $this->assertSame('{}', $t->calls[2]['body']);
+        $this->assertSame('{"to":"ana@estudionorte.example"}', $t->calls[3]['body']);
+    }
+
     public function test_envelope_extras(): void
     {
         $t = new FakeTransport(['body' => []]);

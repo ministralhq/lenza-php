@@ -41,7 +41,7 @@ Opções: `new Lenza($key, ['timeout' => 30, 'max_retries' => 2, 'base_url' => '
 | --- | --- |
 | `$lenza->me()` | A chave em uso: empresa, escopos, teste ou produção |
 | `$lenza->clients` | `list`, `all`, `retrieve`, `create`, `update` |
-| `$lenza->quotes` | `list`, `all`, `retrieve` |
+| `$lenza->quotes` | `list`, `all`, `retrieve`, `create`, `update`, `delete`, `send`, `link` |
 | `$lenza->contracts` | `list`, `all`, `retrieve` |
 | `$lenza->financeEntries` | `list`, `all`, `retrieve` |
 | `$lenza->envelopes` | `list`, `all`, `retrieve`, `create`, `download`, `send`, `remind`, `cancel`, `channels`, `downloadAttachment`, `embedUrl`, `auditTrail`, `certificate` (bytes do PDF), `icpFile`, `retrievePayment`, `setPayment`, `removePayment` |
@@ -53,6 +53,31 @@ Opções: `new Lenza($key, ['timeout' => 30, 'max_retries' => 2, 'base_url' => '
 | `$lenza->request()` | Qualquer endpoint, inclusive os mais novos que esta versão |
 
 A referência de cada endpoint, com todos os campos, está em [lenza.com.br/docs/api](https://lenza.com.br/docs/api).
+
+## Criar e enviar uma proposta
+
+```php
+$quote = $lenza->quotes->create([
+    'client_id' => 311,
+    'title' => 'Identidade visual — Estúdio Norte',
+    'items' => [
+        ['service_id' => 27, 'quantity' => 1], // nome, unidade e preço vêm do catálogo
+        ['name' => 'Papelaria', 'quantity' => 1, 'unit_price_cents' => 45000],
+    ],
+    'discount_cents' => 25000,
+    'validity' => '2027-01-31',
+    'payment_terms' => '50% na aprovação, 50% na entrega',
+]);
+
+// Por e-mail, com o PDF e o link para aprovar (escopo quotes:send)...
+$sent = $lenza->quotes->send($quote['id']);
+echo $sent['status'], ' ', $sent['public_url'];
+
+// ...ou só o link, para mandar pelo seu canal.
+$url = $lenza->quotes->link($quote['id'])['url'];
+```
+
+Valores em centavos. A proposta nasce em rascunho; a resposta do cliente chega no webhook `quote.status_changed`.
 
 ## Enviar um documento para assinatura
 

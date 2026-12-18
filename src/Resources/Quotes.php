@@ -40,4 +40,64 @@ final class Quotes extends Resource
     {
         return $this->call('GET', '/quotes/' . self::id($id), $options);
     }
+
+    /**
+     * Creates the proposal as a draft. Items from the catalog ('service_id') or free ('name' + 'unit_price_cents');
+     * money in cents.
+     *
+     * @param array<string, mixed> $params
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    public function create(array $params, array $options = []): array
+    {
+        return $this->call('POST', '/quotes', ['body' => $params] + $options);
+    }
+
+    /**
+     * Only the fields you send change; 'items' replaces the whole list.
+     *
+     * @param array<string, mixed> $params
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    public function update(int $id, array $params, array $options = []): array
+    {
+        return $this->call('PATCH', '/quotes/' . self::id($id), ['body' => $params] + $options);
+    }
+
+    /**
+     * Moves the proposal to the panel's trash.
+     *
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    public function delete(int $id, array $options = []): array
+    {
+        return $this->call('DELETE', '/quotes/' . self::id($id), $options);
+    }
+
+    /**
+     * E-mails the proposal to the client (PDF and link to approve) and marks it as sent. With 'to', a test send to
+     * that address; the proposal stays as it is.
+     *
+     * @param array{to?: string} $params
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    public function send(int $id, array $params = [], array $options = []): array
+    {
+        return $this->call('POST', '/quotes/' . self::id($id) . '/send', ['body' => (object) $params] + $options);
+    }
+
+    /**
+     * The public link the client opens to read, approve or refuse.
+     *
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    public function link(int $id, array $options = []): array
+    {
+        return $this->call('POST', '/quotes/' . self::id($id) . '/link', $options);
+    }
 }
