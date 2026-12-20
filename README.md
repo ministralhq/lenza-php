@@ -41,7 +41,7 @@ Opções: `new Lenza($key, ['timeout' => 30, 'max_retries' => 2, 'base_url' => '
 | --- | --- |
 | `$lenza->me()` | A chave em uso: empresa, escopos, teste ou produção |
 | `$lenza->clients` | `list`, `all`, `retrieve`, `create`, `update` |
-| `$lenza->quotes` | `list`, `all`, `retrieve`, `create`, `update`, `delete`, `send`, `link` |
+| `$lenza->quotes` | `list`, `all`, `retrieve`, `create`, `update`, `duplicate`, `delete`, `send`, `link` |
 | `$lenza->contracts` | `list`, `all`, `retrieve` |
 | `$lenza->financeEntries` | `list`, `all`, `retrieve` |
 | `$lenza->envelopes` | `list`, `all`, `retrieve`, `create`, `download`, `send`, `remind`, `cancel`, `channels`, `downloadAttachment`, `embedUrl`, `auditTrail`, `certificate` (bytes do PDF), `icpFile`, `retrievePayment`, `setPayment`, `removePayment` |
@@ -77,7 +77,15 @@ echo $sent['status'], ' ', $sent['public_url'];
 $url = $lenza->quotes->link($quote['id'])['url'];
 ```
 
-Valores em centavos. A proposta nasce em rascunho; a resposta do cliente chega no webhook `quote.status_changed`.
+Valores em centavos. A proposta nasce em rascunho; a resposta do cliente chega nos webhooks `quote.accepted` ou
+`quote.declined` (e `quote.status_changed`, em toda mudança).
+
+Para começar outra parecida, para outro cliente:
+
+```php
+$copy = $lenza->quotes->duplicate($quote['id'], ['client_id' => 412, 'title' => 'Identidade visual — Grupo Atlas']);
+$recent = $lenza->quotes->list(['status' => 'sent', 'q' => 'identidade', 'created_since' => '2027-01-01']);
+```
 
 ## Enviar um documento para assinatura
 

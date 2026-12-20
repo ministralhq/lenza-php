@@ -78,6 +78,19 @@ final class Quotes extends Resource
     }
 
     /**
+     * "Criar a partir desta": a new draft with the items, values and conditions of the original, with its own number.
+     * Optional 'client_id', 'title' and 'validity' change the copy.
+     *
+     * @param array{client_id?: int|null, title?: string, validity?: string|null} $params
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    public function duplicate(int $id, array $params = [], array $options = []): array
+    {
+        return $this->call('POST', '/quotes/' . self::id($id) . '/duplicate', ['body' => (object) $params] + $options);
+    }
+
+    /**
      * E-mails the proposal to the client (PDF and link to approve) and marks it as sent. With 'to', a test send to
      * that address; the proposal stays as it is.
      *
